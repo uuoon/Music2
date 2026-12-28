@@ -22,6 +22,10 @@
     font-size: 46px;
   }
 
+  .custom-chord-form {
+    grid-template-columns: 1fr;
+  }
+
   .mobile-nav {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
