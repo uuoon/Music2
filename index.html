@@ -51,12 +51,22 @@
             <button id="toggleCameraBtn" class="btn btn-primary">카메라 시작</button>
             <button id="muteBtn" class="btn btn-secondary">음소거</button>
           </div>
+          <div class="tilt-box">
+            <div class="tilt-header">
+              <span>기울기 강약 (센서 / 손 기울기)</span>
+              <span id="tiltDynamicsText">보통 · 60%</span>
+            </div>
+            <div class="tilt-meter">
+              <div id="tiltMeterFill" class="tilt-meter-fill"></div>
+            </div>
+          </div>
         </div>
 
         <div>
           <div class="card">
             <div class="card-header">
               <span class="card-title">현재 연주 중인 코드</span>
+              <span id="dynamicsBadge" class="badge">강약 60%</span>
             </div>
             <div class="current-chord-box">
               <div id="currentChordName" class="chord-name">-</div>
@@ -70,10 +80,23 @@
 
           <div class="card">
             <div class="card-header">
-              <span class="card-title">코드 선택</span>
-              <span class="badge">터치로도 연주 가능</span>
+              <span class="card-title">코드 선택 및 추가</span>
+              <span class="badge">터치 연주 · 직접 추가</span>
             </div>
             <div id="chordGrid" class="chord-grid"></div>
+
+            <form id="customChordForm" class="custom-chord-form">
+              <input id="customChordName" class="input-field" type="text" placeholder="코드명 (예: G7)" maxlength="12" />
+              <input id="customChordNotes" class="input-field" type="text" placeholder="음계 또는 주파수 (예: 솔 시 레 파 또는 392 493.88 587.33)" />
+              <button type="submit" class="btn btn-primary btn-small">코드 추가</button>
+            </form>
+
+            <div class="preset-row" id="presetChips">
+              <button type="button" class="preset-chip" data-preset="G7|솔 · 시 · 레 · 파">G7 빠른 입력</button>
+              <button type="button" class="preset-chip" data-preset="Cmaj7|도 · 미 · 솔 · 시">Cmaj7 빠른 입력</button>
+              <button type="button" class="preset-chip" data-preset="Am7|라 · 도 · 미 · 솔">Am7 빠른 입력</button>
+              <button type="button" class="preset-chip" data-preset="E|미 · 솔# · 시">E 빠른 입력</button>
+            </div>
           </div>
         </div>
       </div>
@@ -137,6 +160,13 @@
             <span id="volumeValue">40%</span>
           </div>
           <input id="volumeSlider" type="range" min="0" max="100" value="40" />
+        </div>
+        <div class="setting-item">
+          <div class="setting-label">
+            <span>기울기 강약 반응 정도</span>
+            <span id="tiltSensitivityValue">보통</span>
+          </div>
+          <input id="tiltSensitivitySlider" type="range" min="1" max="10" value="5" />
         </div>
         <div class="setting-item">
           <div class="setting-label">

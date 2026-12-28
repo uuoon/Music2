@@ -1,7 +1,7 @@
 {
   "name": "Air Chord",
   "short_name": "Air Chord",
-  "description": "손동작으로 연주하는 가상 코드 악기 웹앱",
+  "description": "손동작과 기울기로 연주하는 가상 코드 악기 웹앱",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'air-chord-v2-cache';
+const CACHE_NAME = 'air-chord-v4.0-cache';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
@@ -11,6 +11,7 @@ const ASSETS_TO_CACHE = [
   './js/gesture.js',
   './js/chord-mapping.js',
   './js/audio-engine.js',
+  './js/tilt-dynamics.js',
   './js/settings.js',
   './assets/icons/icon-192.png',
   './assets/icons/icon-512.png'
