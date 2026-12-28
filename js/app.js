@@ -109,12 +109,16 @@ CHORD_ORDER.forEach((key) => {
   const btn = document.createElement('button');
   btn.className = 'chord-card';
   btn.dataset.chord = key;
-  btn.innerHTML = `<div class="label">${info.name}</div><div class="sub">${info.notesText} (${info.fingers}개)</div>`;
-  btn.addEventListener('click', () => {
+  btn.innerHTML = `<div class="label">${info.name}</div><div class="sub">${info.notesText}${info.fingers !== null ? ` (${info.fingers}개)` : ''}</div>`;
+  btn.addEventListener('click', async () => {
+    audio.unlockAndPing();
+    if (audio.ctx && audio.ctx.state === 'suspended') {
+      await audio.ctx.resume();
+    }
     if (audio.currentChord === key) {
       applyChord(null, 0);
     } else {
-      applyChord(key, info.fingers);
+      applyChord(key, info.fingers ?? 0);
     }
   });
   chordGrid.appendChild(btn);
@@ -122,7 +126,7 @@ CHORD_ORDER.forEach((key) => {
 
 // Camera toggle
 toggleCameraBtn.addEventListener('click', async () => {
-  audio.ensureContext();
+  audio.unlockAndPing();
   if (!cameraActive) {
     toggleCameraBtn.disabled = true;
     toggleCameraBtn.textContent = '카메라 연결 중...';
@@ -227,7 +231,8 @@ function renderRecordings() {
       audio.ensureContext();
       rec.events.forEach((ev) => {
         setTimeout(() => {
-          applyChord(ev.chord, ev.chord ? CHORDS[ev.chord].fingers : 0);
+          const fCount = ev.chord && CHORDS[ev.chord].fingers !== null ? CHORDS[ev.chord].fingers : 0;
+          applyChord(ev.chord, fCount);
         }, ev.time);
       });
       setTimeout(() => applyChord(null, 0), rec.duration + 120);

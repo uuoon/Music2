@@ -24,6 +24,35 @@ export class AudioEngine {
     }
   }
 
+  unlockAndPing() {
+    this.ensureContext();
+    if (!this.ctx || this.muted) return;
+
+    try {
+      if (this.ctx.state === 'suspended') {
+        this.ctx.resume();
+      }
+      const now = this.ctx.currentTime;
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(523.25, now);
+
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.linearRampToValueAtTime(Math.max(this.volume * 0.25, 0.05), now + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.12);
+
+      osc.connect(gain);
+      gain.connect(this.masterGain);
+
+      osc.start(now);
+      osc.stop(now + 0.14);
+    } catch (e) {
+      // Ignore audio initialization errors
+    }
+  }
+
   setVolume(val) {
     this.volume = val;
     if (this.masterGain && !this.muted) {
@@ -48,9 +77,31 @@ export class AudioEngine {
   }
 
   getWaveType() {
-    if (this.instrument === 'guitar') return 'sawtooth';
-    if (this.instrument === 'synth') return 'square';
-    return 'triangle';
+    switch (this.instrument) {
+      case 'guitar': return 'sawtooth';
+      case 'synth': return 'square';
+      case 'musicbox': return 'sine';
+      case 'warmpad': return 'triangle';
+      case 'retro': return 'square';
+      case 'piano':
+      default: return 'triangle';
+    }
+  }
+
+  getFilterCutoff() {
+    switch (this.instrument) {
+      case 'musicbox': return 3400;
+      case 'warmpad': return 950;
+      case 'retro': return 1800;
+      case 'synth': return 1400;
+      default: return 2200;
+    }
+  }
+
+  getOctaveMultiplier() {
+    if (this.instrument === 'musicbox') return 2;
+    if (this.instrument === 'warmpad') return 0.5;
+    return 1;
   }
 
   playChord(chordName) {
@@ -63,6 +114,9 @@ export class AudioEngine {
     const now = this.ctx.currentTime;
     const chord = CHORDS[chordName];
     const wave = this.getWaveType();
+    const cutoff = this.getFilterCutoff();
+    const oct = this.getOctaveMultiplier();
+    const attackTime = this.instrument === 'warmpad' ? 0.25 : 0.06;
 
     const voiceGroup = [];
     chord.freqs.forEach((freq) => {
@@ -71,13 +125,13 @@ export class AudioEngine {
       const filter = this.ctx.createBiquadFilter();
 
       osc.type = wave;
-      osc.frequency.setValueAtTime(freq, now);
+      osc.frequency.setValueAtTime(freq * oct, now);
 
       filter.type = 'lowpass';
-      filter.frequency.setValueAtTime(this.instrument === 'synth' ? 1400 : 2200, now);
+      filter.frequency.setValueAtTime(cutoff, now);
 
       noteGain.gain.setValueAtTime(0.0001, now);
-      noteGain.gain.linearRampToValueAtTime(0.28, now + 0.06);
+      noteGain.gain.linearRampToValueAtTime(0.24, now + attackTime);
 
       osc.connect(filter);
       filter.connect(noteGain);
