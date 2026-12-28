@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Air Chord — 손끝으로 만드는 음악</title>
+  <meta name="theme-color" content="#3182F6" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Air Chord" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="./assets/icons/icon-192.png" />
+  <link rel="stylesheet" href="./css/style.css" />
+  <link rel="stylesheet" href="./css/mobile.css" />
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon">A</div>
+        <div>
+          <h1>Air Chord</h1>
+          <p>손끝으로 만드는 음악</p>
+        </div>
+      </div>
+      <nav class="desktop-nav">
+        <button class="nav-btn active" data-tab="play">연주</button>
+        <button class="nav-btn" data-tab="instrument">악기</button>
+        <button class="nav-btn" data-tab="record">녹음</button>
+        <button class="nav-btn" data-tab="settings">설정</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- 연주 탭 -->
+    <section id="tab-play" class="tab-panel active">
+      <div class="dashboard-grid">
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">카메라 인식</span>
+            <span id="cameraStatusBadge" class="badge">연결 대기</span>
+          </div>
+          <div class="camera-stage">
+            <video id="cameraVideo" playsinline muted></video>
+            <canvas id="landmarkCanvas"></canvas>
+            <div id="cameraPlaceholder" class="camera-placeholder">
+              카메라를 시작하면 손 모양이 표시됩니다.
+            </div>
+          </div>
+          <div class="btn-row">
+            <button id="toggleCameraBtn" class="btn btn-primary">카메라 시작</button>
+            <button id="muteBtn" class="btn btn-secondary">음소거</button>
+          </div>
+        </div>
+
+        <div>
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">현재 연주 중인 코드</span>
+            </div>
+            <div class="current-chord-box">
+              <div id="currentChordName" class="chord-name">-</div>
+              <div id="currentChordNotes" class="chord-notes">인식 대기</div>
+            </div>
+            <div class="finger-meta">
+              <span>감지된 손가락</span>
+              <span id="fingerCount" class="finger-count">0개</span>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">코드 선택</span>
+              <span class="badge">터치로도 연주 가능</span>
+            </div>
+            <div id="chordGrid" class="chord-grid"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 악기 탭 -->
+    <section id="tab-instrument" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">악기 음색 선택</span>
+        </div>
+        <div class="list-grid">
+          <button class="select-card active" data-instrument="piano">
+            <h3>피아노</h3>
+            <p>부드럽고 맑은 기본 삼각파 화음</p>
+          </button>
+          <button class="select-card" data-instrument="guitar">
+            <h3>기타</h3>
+            <p>배음이 살아있는 따뜻한 코드 사운드</p>
+          </button>
+          <button class="select-card" data-instrument="synth">
+            <h3>신시사이저</h3>
+            <p>풍부하고 선명한 전자 패드 음색</p>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 녹음 탭 -->
+    <section id="tab-record" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">연주 녹음</span>
+          <span id="recordStatusBadge" class="badge">대기 중</span>
+        </div>
+        <button id="recordBtn" class="btn btn-primary" style="margin-bottom: 18px;">새 녹음 시작</button>
+        <div id="recordingList">
+          <div class="empty-state">아직 저장된 연주가 없습니다.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 설정 탭 -->
+    <section id="tab-settings" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">음향 및 인식 설정</span>
+        </div>
+        <div class="setting-item">
+          <div class="setting-label">
+            <span>마스터 음량</span>
+            <span id="volumeValue">40%</span>
+          </div>
+          <input id="volumeSlider" type="range" min="0" max="100" value="40" />
+        </div>
+        <div class="setting-item">
+          <div class="setting-label">
+            <span>코드 전환 안정화(민감도)</span>
+            <span id="sensitivityValue">6 프레임</span>
+          </div>
+          <input id="sensitivitySlider" type="range" min="2" max="15" value="6" />
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="mobile-nav">
+    <button class="mobile-nav-btn active" data-tab="play">연주</button>
+    <button class="mobile-nav-btn" data-tab="instrument">악기</button>
+    <button class="mobile-nav-btn" data-tab="record">녹음</button>
+    <button class="mobile-nav-btn" data-tab="settings">설정</button>
+  </nav>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
