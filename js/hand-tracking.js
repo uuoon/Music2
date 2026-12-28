@@ -65,9 +65,9 @@ export class HandTracker {
       const landmarks = results.landmarks[0];
       this.drawLandmarks(landmarks);
       const count = countExtendedFingers(landmarks);
-      this.onUpdate({ detected: true, fingerCount: count });
+      this.onUpdate({ detected: true, fingerCount: count, landmarks });
     } else {
-      this.onUpdate({ detected: false, fingerCount: 0 });
+      this.onUpdate({ detected: false, fingerCount: 0, landmarks: null });
     }
   }
 

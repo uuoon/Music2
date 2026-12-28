@@ -4,9 +4,10 @@ export class AudioEngine {
   constructor() {
     this.ctx = null;
     this.masterGain = null;
-    this.activeOscillators = [];
+    this.activeVoices = [];
     this.currentChord = null;
     this.volume = 0.4;
+    this.dynamics = 0.6;
     this.muted = false;
     this.instrument = 'piano';
   }
@@ -40,7 +41,7 @@ export class AudioEngine {
       osc.frequency.setValueAtTime(523.25, now);
 
       gain.gain.setValueAtTime(0.0001, now);
-      gain.gain.linearRampToValueAtTime(Math.max(this.volume * 0.25, 0.05), now + 0.015);
+      gain.gain.linearRampToValueAtTime(Math.max(this.volume * this.dynamics * 0.35, 0.04), now + 0.015);
       gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.12);
 
       osc.connect(gain);
@@ -51,6 +52,28 @@ export class AudioEngine {
     } catch (e) {
       // Ignore audio initialization errors
     }
+  }
+
+  setDynamics(factor) {
+    const clamped = Math.max(0.15, Math.min(1.0, Number(factor) || 0.6));
+    this.dynamics = clamped;
+    if (!this.ctx || this.activeVoices.length === 0) return;
+
+    const now = this.ctx.currentTime;
+    const baseCutoff = this.getFilterCutoff();
+    const targetCutoff = baseCutoff * (0.45 + this.dynamics * 0.85);
+    const targetVoiceGain = 0.08 + this.dynamics * 0.24;
+
+    this.activeVoices.forEach(({ noteGain, filter }) => {
+      try {
+        noteGain.gain.setTargetAtTime(targetVoiceGain, now, 0.04);
+        if (filter) {
+          filter.frequency.setTargetAtTime(targetCutoff, now, 0.04);
+        }
+      } catch (e) {
+        // Ignore audio scheduling errors
+      }
+    });
   }
 
   setVolume(val) {
@@ -114,9 +137,10 @@ export class AudioEngine {
     const now = this.ctx.currentTime;
     const chord = CHORDS[chordName];
     const wave = this.getWaveType();
-    const cutoff = this.getFilterCutoff();
+    const cutoff = this.getFilterCutoff() * (0.45 + this.dynamics * 0.85);
     const oct = this.getOctaveMultiplier();
     const attackTime = this.instrument === 'warmpad' ? 0.25 : 0.06;
+    const peakGain = 0.08 + this.dynamics * 0.24;
 
     const voiceGroup = [];
     chord.freqs.forEach((freq) => {
@@ -131,28 +155,28 @@ export class AudioEngine {
       filter.frequency.setValueAtTime(cutoff, now);
 
       noteGain.gain.setValueAtTime(0.0001, now);
-      noteGain.gain.linearRampToValueAtTime(0.24, now + attackTime);
+      noteGain.gain.linearRampToValueAtTime(peakGain, now + attackTime);
 
       osc.connect(filter);
       filter.connect(noteGain);
       noteGain.connect(this.masterGain);
       osc.start(now);
 
-      voiceGroup.push({ osc, noteGain });
+      voiceGroup.push({ osc, noteGain, filter });
     });
 
-    this.activeOscillators = voiceGroup;
+    this.activeVoices = voiceGroup;
     this.currentChord = chordName;
   }
 
   stopChord() {
-    if (!this.ctx || this.activeOscillators.length === 0) {
+    if (!this.ctx || this.activeVoices.length === 0) {
       this.currentChord = null;
       return;
     }
     const now = this.ctx.currentTime;
-    const oldVoices = this.activeOscillators;
-    this.activeOscillators = [];
+    const oldVoices = this.activeVoices;
+    this.activeVoices = [];
     this.currentChord = null;
 
     oldVoices.forEach(({ osc, noteGain }) => {
